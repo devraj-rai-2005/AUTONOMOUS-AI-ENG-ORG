@@ -1,0 +1,56 @@
+# Stage 1: Build Dependencies
+FROM python:3.11-slim AS builder
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=off \
+    PIP_DISABLE_PIP_VERSION_CHECK=on
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /install
+
+COPY pyproject.toml /install/
+RUN pip install --upgrade pip hatchling && \
+    pip install --prefix=/install/deps .
+
+# Stage 2: Hardened Runtime
+FROM python:3.11-slim AS runner
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PATH="/install/deps/bin:$PATH" \
+    PYTHONPATH="/install/deps/lib/python3.11/site-packages:$PYTHONPATH"
+
+# Install only minimal production runtime libraries (git, libpq, docker client)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    libpq5 \
+    docker.io \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Run as non-root user
+RUN groupadd -g 10001 appgroup && \
+    useradd -u 10001 -g appgroup -s /bin/bash -m appuser
+
+WORKDIR /app
+
+COPY --from=builder /install/deps /install/deps
+COPY . /app
+
+# Ensure workspace mount point ownership
+RUN mkdir -p /tmp/ai_eng_workspaces && \
+    chown -R appuser:appgroup /app /tmp/ai_eng_workspaces
+
+USER appuser
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=10s --timeout=5s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:8000/healthz || exit 1
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]

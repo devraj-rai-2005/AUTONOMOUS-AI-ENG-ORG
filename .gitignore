@@ -1,0 +1,117 @@
+# ==========================================
+# 1. Project-Specific Ephemeral Workspaces
+# ==========================================
+# Dynamic workspaces cloned/created by agents for tasks
+workspaces/
+/workspaces/
+backend/workspaces/
+
+# ==========================================
+# 2. Environment Variables & Secrets (CRITICAL)
+# ==========================================
+.env
+.env.*
+!.env.example
+*.env
+backend/.env
+backend/.env.*
+frontend/.env
+frontend/.env.*
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+
+# ==========================================
+# 3. Python & Virtual Environments
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+
+# Type Checking & Formatting
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.ruff_cache/
+
+# ==========================================
+# 4. Database & Message Queue State
+# ==========================================
+# Local SQLite, Postgres or Redis dumps
+*.sqlite3
+*.db
+dump.rdb
+
+# ==========================================
+# 5. Node / Next.js Frontend
+# ==========================================
+frontend/node_modules/
+node_modules/
+.npm/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Next.js build outputs
+frontend/.next/
+frontend/out/
+.next/
+out/
+build/
+dist/
+
+# Next.js telemetry & lint cache
+.eslintcache
+frontend/.eslintcache
+
+# ==========================================
+# 6. IDEs & Operating System Artifacts
+# ==========================================
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Linux
+*~
+.fuse_hidden*
+.directory
